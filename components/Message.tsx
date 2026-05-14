@@ -10,7 +10,12 @@ import CitationChip from "./CitationChip";
 import { cn } from "@/lib/cn";
 
 const CITATION_RE = /\[([^\]\s]+\.[a-zA-Z0-9]+):L(\d+)(?:-L(\d+))?\]/g;
-const CITATION_SENTINEL = /__CITATION__([^_]+)__([0-9]+)__([0-9]+)__/g;
+// Sentinel uses invisible Unicode separators (U+2063 INVISIBLE SEPARATOR).
+// Earlier we used `__CITATION__...__` but `__...__` is markdown's bold syntax —
+// ReactMarkdown was wrapping fragments in <strong> and breaking the replace.
+// U+2063 is zero-width, semantically meaningless, and never appears in source code.
+const SEP = "⁣";
+const CITATION_SENTINEL = new RegExp(`${SEP}CITE${SEP}([^${SEP}]+)${SEP}(\\d+)${SEP}(\\d+)${SEP}`, "g");
 
 type ToolInvocation = {
   toolName: string;
@@ -83,7 +88,7 @@ export default function Message({
   // actual <CitationChip /> React nodes.
   const renderedText = useMemo(() => {
     return content.replace(CITATION_RE, (_match, path, start, end) => {
-      return ` __CITATION__${path}__${start}__${end || start}__ `;
+      return ` ${SEP}CITE${SEP}${path}${SEP}${start}${SEP}${end || start}${SEP} `;
     });
   }, [content]);
 
