@@ -1,0 +1,17 @@
+# Files we never want in the build context (smaller, faster, safer)
+node_modules
+.next
+out
+.git
+.gitignore
+.env
+.env.local
+.env*.local
+*.log
+.DS_Store
+.vercel
+.idea
+.vscode
+README.md
+Dockerfile
+.dockerignore
